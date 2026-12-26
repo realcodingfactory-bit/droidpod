@@ -377,6 +377,10 @@ public class SelectorRowsTest {
     public void invalidOptionsFailBeforeReadingOrDeliveringInput() {
         PhoneAccessibilityService ax = new A11y().service;
         long deadline = android.os.SystemClock.uptimeMillis() + 20_000;
+        BridgeException aboveMax = assertThrows(BridgeException.class,
+                () -> ax.getTree(new JSONObject().put("max_nodes", 901)));
+        assertEquals("invalid_args", aboveMax.code);
+        assertEquals("max_nodes must be an integer from 10 to 900.", aboveMax.getMessage());
         ThrowingRunnable[] bad = {
             () -> ax.getTree(new JSONObject("{\"max_nodes\":9}")),
             () -> ax.getTree(new JSONObject("{\"only_interactive\":\"true\"}")),

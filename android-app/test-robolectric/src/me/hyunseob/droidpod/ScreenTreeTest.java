@@ -203,8 +203,10 @@ public class ScreenTreeTest {
             wide.add(view(p, "TextView", 0, 0, 100, 40).text("item " + i));
         }
         a.clear().app("Wide", wide);
-        log.title("2100 views under one parent: reading stops after 2000, and 300 is the most a tree holds");
+        log.title("2100 views under one parent: reading stops after 2000, and 900 is the most a tree holds");
         log.text(a.captureSummary("{\"max_nodes\":5000}"));
+        org.junit.Assert.assertEquals(900, a.service.getTree(new JSONObject()
+                .put("max_nodes", 900).put("settle", "none")).getJSONObject("screen").getInt("node_count"));
         Golden.check("tree-cap", log.text());
     }
 

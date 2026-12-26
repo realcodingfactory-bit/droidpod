@@ -128,7 +128,7 @@ strings. A reply `message` rejects `""` but accepts `" "`.
 
 | Options | Inclusive limits and defaults |
 | --- | --- |
-| `phone_get_tree` | `max_nodes` 10–300 (120), `only_interactive` true, `format` compact |
+| `phone_get_tree` | `max_nodes` 10–900 (120), `only_interactive` true, `format` compact |
 | `phone_screenshot` | `max_width` 240–1080 (720), `quality` 30–95 (75), `grid_step` 10–200 implies grid, `zoom` 1–16 |
 | Coordinates and IDs | Nonnegative integer pixels within the chosen image or screen. Width, height and node IDs are positive. Android integers are at most 2147483647 |
 | `phone_scroll` | With `until_text`, `max_scrolls` 1–25 (8) and optional `exact`. For coordinate swipes, `duration_ms` 50–3000 (300) |

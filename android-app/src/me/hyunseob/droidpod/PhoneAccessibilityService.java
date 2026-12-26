@@ -94,6 +94,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
     /** A performAction() that fails only after this long may still have been delivered. */
     private static final int SLOW_ACTION_MS = 2000;
     static final int MAX_VISIT = 2000;
+    private static final int MAX_TREE_NODES = 900;
     static final long CAPTURE_BUDGET_MS = 2500;
     /** Loops (wait, scroll-until) stop this long before the RPC deadline so a tree still fits. */
     private static final long TREE_RESERVE_MS = 1500;
@@ -2239,7 +2240,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
             }
             boolean compact = !"json".equals(p.optString("format", "compact"));
             boolean onlyInteractive = p.optBoolean("only_interactive", true);
-            int limit = Math.max(10, Math.min(p.optInt("max_nodes", 120), 300));
+            int limit = Math.max(10, Math.min(p.optInt("max_nodes", 120), MAX_TREE_NODES));
 
             List<AccessibilityWindowInfo> ws = windowsSafe(deadline);
             WindowPackages pkgs = new WindowPackages(deadline);
@@ -2419,7 +2420,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
 
     public JSONObject getTree(JSONObject p, long deadline) throws Exception {
         validateOptions(p, GET_TREE_KEYS, false, "phone_get_tree", null);
-        boundedInt(p, "max_nodes", 120, 10, 300, false);
+        boundedInt(p, "max_nodes", 120, 10, MAX_TREE_NODES, false);
         if (hasValue(p, "format")) {
             Object fmt = p.opt("format");
             if (!(fmt instanceof String) || (!"compact".equals(fmt) && !"json".equals(fmt))) {
@@ -3048,7 +3049,9 @@ public class PhoneAccessibilityService extends AccessibilityService {
             // that tree, and the ids it (or an earlier find) gave stay valid.
             out.put("package", g.snap.fgPkg);
         } else {
-            JSONObject treeParams = new JSONObject().put("format", "json").put("max_nodes", 300);
+            // Reserve an id for every possible match outside the captured tree.
+            int treeLimit = Math.min(MAX_TREE_NODES, IDS_PER_GEN - 1 - max);
+            JSONObject treeParams = new JSONObject().put("format", "json").put("max_nodes", treeLimit);
             Capture cap = capture(treeParams, deadline);
             String err = cap.screen.optString("error", "");
             if ("blocked_app".equals(err)) {

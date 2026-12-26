@@ -204,7 +204,7 @@ var mcpTools = []map[string]any{
 		"inputSchema": schema(nil, map[string]any{
 			"format":           withDefault(enumProp("", "compact", "json"), "compact"),
 			"only_interactive": withDefault(prop("boolean", ""), true),
-			"max_nodes":        bounded(10, 300, 120, ""),
+			"max_nodes":        bounded(10, 900, 120, ""),
 			"settle":           settleProp,
 		}),
 	},

@@ -177,7 +177,7 @@ func TestScriptOptionContract(t *testing.T) {
 	app, b := newScriptApp(t, nil)
 	out := runTestScript(t, app, fullCaller, `
  var calls=[
- ()=>status(null),()=>read({max_nodes:9}),()=>find("x",{max:201}),()=>find({text:"x",index:null}),
+ ()=>status(null),()=>read({max_nodes:9}),()=>read({max_nodes:901}),()=>find("x",{max:201}),()=>find({text:"x",index:null}),
  ()=>click({target:{text:"x",within:{desc:null}}}),()=>type(null,{submit:true}),
  ()=>scroll(null),()=>drag({from:"a",to:"b",hold_ms:null}),()=>pinch(null,{scale:2}),
  ()=>key("enter",{repeat:0}),()=>wait("ok",{timeout_ms:null}),()=>globalAction("back",null),

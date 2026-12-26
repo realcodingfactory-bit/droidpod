@@ -36,7 +36,7 @@
             },
             "max_nodes": {
               "default": 120,
-              "maximum": 300,
+              "maximum": 900,
               "minimum": 10,
               "type": "integer"
             },

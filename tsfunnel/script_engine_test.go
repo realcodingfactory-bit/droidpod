@@ -999,6 +999,11 @@ func TestScriptNodeStateSchemaSizeAndCompatibility(t *testing.T) {
 					"format": "json", "package": "com.example", "node_count": 120, "truncated": false,
 					"nodes": makeReadNodes(120, true),
 				}}
+			case "read900":
+				return map[string]any{"screen": map[string]any{
+					"format": "json", "package": "com.example", "node_count": 900, "truncated": false,
+					"nodes": makeReadNodes(900, false),
+				}}
 			case "read300typical":
 				return map[string]any{"screen": map[string]any{
 					"format": "json", "package": "com.example", "node_count": 300, "truncated": false,
@@ -1061,7 +1066,7 @@ func TestScriptNodeStateSchemaSizeAndCompatibility(t *testing.T) {
 		t.Fatalf("read(120 rich) nodes len = %d", len(sc["nodes"].([]any)))
 	}
 
-	// 3. Max typical 300-node tree exports cleanly without truncation.
+	// 3. A typical 300-node tree exports cleanly without truncation.
 	mode = "read300typical"
 	out = runTestScript(t, app, fullCaller, `return read({max_nodes: 300});`, nil)
 	if out["ok"] != true || out["result_truncated"] != nil {
@@ -1085,6 +1090,12 @@ func TestScriptNodeStateSchemaSizeAndCompatibility(t *testing.T) {
 	if out["ok"] != true || out["result_truncated"] != true || out["result"] != nil {
 		t.Fatalf("read(300 rich) expected clean result_truncated, got ok=%v truncated=%v result=%v",
 			out["ok"], out["result_truncated"], out["result"] != nil)
+	}
+	// 6. Scripts can inspect the full tree and export just the count.
+	mode = "read900"
+	out = runTestScript(t, app, fullCaller, `return read({max_nodes: 900}).nodes.length === 900;`, nil)
+	if out["ok"] != true || out["result"] != true {
+		t.Fatalf("read(900) failed: %v", out)
 	}
 }
 

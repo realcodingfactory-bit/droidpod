@@ -585,3 +585,13 @@ func TestClickTargetAliasAndBooleanSelectorFilters(t *testing.T) {
 		t.Fatalf("%d invalid calls reached bridge", len(seen)-beforeBad)
 	}
 }
+
+func TestMCPGetTreeMaxNodes(t *testing.T) {
+	if err := validateToolArgsErr("phone_get_tree", map[string]any{"max_nodes": 900}); err != nil {
+		t.Fatal(err)
+	}
+	err := validateToolArgsErr("phone_get_tree", map[string]any{"max_nodes": 901})
+	if err == nil || !strings.Contains(err.Error(), "max_nodes must be in the integer range 10 to 900.") {
+		t.Fatalf("unexpected max_nodes error: %v", err)
+	}
+}

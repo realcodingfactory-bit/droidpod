@@ -14,7 +14,7 @@ Give every loop a way to finish. For example, select only unchecked items, verif
 
 Use the corresponding tool's `inputSchema` for phone options, including nested
 selectors. Omit optional keys to use defaults. Replace `wait("Ready", null)`
-with `wait("Ready")` and `read({max_nodes:500})` with `read({max_nodes:300})`.
+with `wait("Ready")` and `read({max_nodes:901})` with `read({max_nodes:900})`.
 Extra arguments, null options and out-of-range values throw `invalid_args`
 before that step. Earlier inputs may already have been sent. Check the
 screen before retrying. Use `type("")` to clear a field, `hold_ms:0` to drag
@@ -49,7 +49,7 @@ accept 0–10000 ms, with zero requesting an immediate check. `openUrl` needs
 | Function / Global | Signature | Defaults & Notes |
 | --- | --- | --- |
 | `status()` | `status()` | Same as `phone_status` (includes `screen_lease`, `scripts`, `resources`). |
-| `read(opts)` | `read({format?, only_interactive?, max_nodes?, settle?})` | Calls `get_tree` defaulting to `format:"json"` and returns the **unwrapped** `screen` object with `nodes[]` (`node_id`, `class`, `enabled` always boolean, `checked` boolean when checkable, optional flags/text/desc/hint/res_id, `bounds`). Folds labels inside a clickable row into that row's `text` (`"a \| b"`). Pass `{format:"compact"}` for line-per-node `tree`. |
+| `read(opts)` | `read({format?, only_interactive?, max_nodes?, settle?})` | Accepts 10–900 nodes (default 120). Calls `get_tree` defaulting to `format:"json"` and returns the **unwrapped** `screen` object with `nodes[]` (`node_id`, `class`, `enabled` always boolean, `checked` boolean when checkable, optional flags/text/desc/hint/res_id, `bounds`). Folds labels inside a clickable row into that row's `text` (`"a \| b"`). Pass `{format:"compact"}` for line-per-node `tree`. |
 | `find(sel, opts)` | `find("text" \| selector, {editable?, clickable?, within?, index?, max?, settle?})` | Read-only `{package, count, matches:[{node_id, text, desc, hint, res_id, class, bounds, clickable, editable, enabled, checked?, password?}]}`. Reports each node's **own** unfolded `text`/`desc` (unlike `read()`'s folded row text), always-boolean `enabled`, `checked` boolean when checkable (omitted otherwise), and effective `clickable` (node or clickable ancestor). `max`: 1–200 (default 50). On an unchanged screen, earlier `node_id`s stay valid. Does not accept a numeric `node_id`. |
 | `readField(sel, opts)` | `readField(sel, {take?, regex?, flags?, index?})` | Reads `take` (`text`, `desc`, `hint`, `res_id`, `class`; default `text \|\| desc`) from match `index` (default 0). `flags` requires a valid JS `regex`. With `regex`, returns capture group 1 or group 0 (or `null` if regex fails). Throws `no_match` when no node matches; `invalid_args` on unknown options or invalid `take`. |
 | `click(target, opts)` | `click("text" \| nodeId \| selector \| {target} \| coords, opts)` | One targeting mode only (`node_id` OR top-level selector OR `target` selector alias compatible with `type()` OR `{x, y}`). Do not mix `target` with top-level selector keys. Accepts `long_click` or `double_click` (not both), `coord_space`, `screenshot_id`, `return_tree` (default `true`), `settle` (`"normal"\|"fast"\|"none"`). `return_screenshot:true` is rejected inside scripts. |
@@ -82,7 +82,7 @@ accept 0–10000 ms, with zero requesting an immediate check. `openUrl` needs
   - `enabled`: always boolean in both. `checked`: boolean on checkable nodes only (omitted otherwise) in both.
   - `editable` / `clickable`: in `read()`, included only when `true` (and `clickable` is the node's own flag — do not pass `node.editable`/`node.clickable` directly into selectors without `Boolean(...)`, since explicit `undefined` is rejected); in `find()`, both are always boolean (`clickable` includes clickable ancestors).
   - `text`: `read()` folds non-interactive labels under a clickable row into `"a | b"` (omitted when empty), whereas `find()` returns each matched node's own unfolded `text`/`desc` (`""` when empty).
-  - Returning a very dense 300-node `read()` object directly can hit the script export entry cap (`result_truncated: true`, `result: null`); return only the fields you need.
+  - A large tree can exceed the script export entry cap even with just 300 dense nodes (`result_truncated: true`, `result: null`). Return only the fields you need, for example `return read({max_nodes:900}).nodes.length;`.
 - Unknown keys, non-object options, or conflicting modes throw `invalid_args` (`not_sent`) before reaching the phone.
 - Screenshots cannot be taken inside a script; take them with `phone_screenshot` or `return_screenshot:true` on `phone_click`/`phone_drag`/`phone_pinch` outside, then pass `coord_space:"screenshot"` and `screenshot_id` to `click()`/`scroll()`/`drag()`/`pinch()`.
 
